@@ -1,0 +1,16 @@
+{
+  "name": "run-persona-lab-cloud-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static HTML frontend + cloud API server for running UX persona interviews",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.5.0",
+    "express": "^4.21.2",
+    "openai": "^4.104.0"
+  }
+}

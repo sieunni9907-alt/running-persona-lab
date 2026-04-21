@@ -1,0 +1,1917 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>러닝 퍼소나 인터뷰 도구</title>
+    <style>
+      :root {
+        --bg: #f3f5f8;
+        --surface: #ffffff;
+        --surface-soft: #f8fafc;
+        --ink: #121826;
+        --muted: #667085;
+        --line: #dde3ec;
+        --line-strong: #c7d2e2;
+        --primary: #2f66ff;
+        --primary-soft: #eef3ff;
+        --success: #157347;
+        --success-soft: #e8f6ee;
+        --warn: #8b6b00;
+        --warn-soft: #fff7d8;
+        --danger: #b33c2f;
+        --danger-soft: #fdecea;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Pretendard", "SUIT", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+      }
+
+      .app {
+        max-width: 1460px;
+        margin: 16px auto;
+        padding: 12px;
+      }
+
+      .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 800;
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: var(--primary);
+      }
+
+      .meta {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .summary-bar {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 8px 10px;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .summary-item {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px;
+        background: var(--surface-soft);
+      }
+
+      .summary-label {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .summary-value {
+        margin-top: 4px;
+        font-size: 18px;
+        font-weight: 800;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 280px minmax(0, 1fr) 320px;
+        gap: 10px;
+      }
+
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 12px;
+      }
+
+      .panel h2 {
+        margin: 0;
+        font-size: 20px;
+      }
+
+      .sub {
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .label {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 6px;
+        font-weight: 600;
+      }
+
+      .input,
+      .select,
+      .textarea,
+      .btn {
+        width: 100%;
+        border-radius: 8px;
+        border: 1px solid var(--line-strong);
+        background: #fff;
+        color: var(--ink);
+        padding: 10px;
+        font: inherit;
+      }
+
+      .textarea {
+        min-height: 110px;
+        resize: vertical;
+      }
+
+      .btn {
+        cursor: pointer;
+        font-weight: 700;
+      }
+
+      .btn.primary {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: #fff;
+      }
+
+      .btn.ghost {
+        background: #fff;
+      }
+
+      .btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
+      .composer {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px;
+        background: var(--surface-soft);
+      }
+
+      .composer-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 8px;
+      }
+
+      .conn-banner {
+        margin-top: 8px;
+        border: 1px solid;
+        border-radius: 8px;
+        padding: 8px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .conn-banner.connected {
+        background: var(--success-soft);
+        color: var(--success);
+        border-color: #b7e4cb;
+      }
+
+      .conn-banner.disconnected {
+        background: var(--danger-soft);
+        color: var(--danger);
+        border-color: #f4c5bf;
+      }
+
+      .conn-banner.missing {
+        background: var(--warn-soft);
+        color: var(--warn);
+        border-color: #f0df9e;
+      }
+
+      details.advanced {
+        margin-top: 8px;
+        border: 1px dashed var(--line-strong);
+        border-radius: 8px;
+        padding: 8px;
+        background: #fff;
+      }
+
+      details.advanced summary {
+        font-size: 12px;
+        color: var(--muted);
+        cursor: pointer;
+        font-weight: 600;
+      }
+
+      .toolbar {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 8px;
+      }
+
+      .chips {
+        margin-top: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .chip {
+        border: 1px solid var(--line-strong);
+        border-radius: 999px;
+        padding: 5px 9px;
+        font-size: 12px;
+        background: #fff;
+        color: #334155;
+        cursor: pointer;
+      }
+
+      .error {
+        margin-top: 8px;
+        color: var(--danger);
+        font-weight: 700;
+      }
+
+      .persona-list {
+        margin-top: 10px;
+        display: grid;
+        gap: 6px;
+      }
+
+      .persona-item {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px;
+        background: #fff;
+        cursor: pointer;
+      }
+
+      .persona-item.active {
+        border-color: var(--primary);
+        background: var(--primary-soft);
+      }
+
+      .persona-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .persona-name {
+        font-weight: 700;
+      }
+
+      .persona-mini {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .tag {
+        display: inline-block;
+        margin-top: 4px;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: #e9eefc;
+        color: #3556b9;
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .persona-detail {
+        margin-top: 7px;
+        font-size: 12px;
+        line-height: 1.45;
+        color: #334155;
+      }
+
+      .turn-list {
+        margin-top: 10px;
+        display: grid;
+        gap: 8px;
+      }
+
+      .turn {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px;
+        background: #fff;
+        cursor: pointer;
+      }
+
+      .turn.active {
+        border-color: var(--primary);
+      }
+
+      .turn-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        gap: 8px;
+      }
+
+      .turn-question {
+        font-weight: 700;
+        line-height: 1.4;
+      }
+
+      .turn-time {
+        font-size: 11px;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+
+      .preview-grid,
+      .response-grid {
+        margin-top: 8px;
+        display: grid;
+        gap: 6px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .response-card {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px;
+        background: var(--surface-soft);
+      }
+
+      .response-title {
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+
+      .response-preview {
+        font-size: 13px;
+        line-height: 1.35;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .response-full {
+        font-size: 13px;
+        line-height: 1.45;
+        white-space: pre-wrap;
+      }
+
+      .insights-wrap {
+        margin-top: 8px;
+      }
+
+      .insight-section {
+        margin-top: 10px;
+      }
+
+      .insight-section h3 {
+        margin: 0 0 6px;
+        font-size: 14px;
+      }
+
+      .insight-section ul {
+        margin: 0;
+        padding-left: 18px;
+        display: grid;
+        gap: 5px;
+        font-size: 13px;
+      }
+
+      .insight-section.highlight {
+        border: 1px solid #b9d4c8;
+        background: #e8f6ee;
+        border-radius: 8px;
+        padding: 8px;
+      }
+
+      .empty {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      @media (max-width: 1260px) {
+        .summary-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .layout { grid-template-columns: 1fr; }
+      }
+
+      @media (max-width: 820px) {
+        .composer-row,
+        .toolbar,
+        .preview-grid,
+        .response-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header class="top">
+        <div class="brand">
+          <span class="dot"></span>
+          <span>러닝 퍼소나 인터뷰</span>
+        </div>
+        <div class="meta">질문을 입력하면 퍼소나 답변과 인터뷰 요약을 바로 확인할 수 있어요.</div>
+      </header>
+
+      <section class="summary-bar">
+        <div class="summary-item">
+          <div class="summary-label">진행한 질문</div>
+          <div id="statTurns" class="summary-value">0</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">현재 참여자</div>
+          <div id="statPersonas" class="summary-value">4</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">질문 대상</div>
+          <div id="statFilter" class="summary-value">전체 4명</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">답변 깊이</div>
+          <div id="statLength" class="summary-value">보통</div>
+        </div>
+      </section>
+
+      <section class="layout">
+        <aside class="panel">
+          <h2>인터뷰 참여자</h2>
+          <div class="sub">대상을 고른 뒤 질문해 보세요.</div>
+
+          <div style="margin-top:10px;">
+            <label class="label" for="filter">누구에게 물어볼까요?</label>
+            <select id="filter" class="select"></select>
+          </div>
+
+          <div id="personaList" class="persona-list"></div>
+        </aside>
+
+        <main class="panel">
+          <h2>퍼소나에게 질문하기</h2>
+          <div class="sub">질문 1개로 답변 비교와 요약까지 확인해 보세요.</div>
+
+          <section class="composer" style="margin-top:10px;">
+            <label class="label" for="question">무엇을 물어볼까요?</label>
+            <textarea id="question" class="textarea" placeholder="예: 러닝을 시작할 때 가장 막히는 순간은 언제인가요?"></textarea>
+
+            <div id="sampleChips" class="chips"></div>
+
+            <div class="composer-row">
+              <div>
+                <label class="label" for="length">답변 깊이</label>
+                <select id="length" class="select">
+                  <option value="short">간단하게</option>
+                  <option value="medium" selected>보통</option>
+                  <option value="deep">깊이 있게</option>
+                </select>
+              </div>
+              <div>
+                <label class="label" for="filterMirror">현재 질문 대상</label>
+                <input id="filterMirror" class="input" readonly />
+              </div>
+            </div>
+
+            <details id="connectionSettings" class="advanced">
+              <summary>연결 설정</summary>
+              <div style="margin-top:8px;">
+                <label class="label" for="apiBase">인터뷰 서버 주소 (필요할 때만 입력)</label>
+                <input id="apiBase" class="input" placeholder="예: https://my-api.example.com" />
+              </div>
+              <div id="connectionHelp" class="sub" style="margin-top:8px;">이 옵션은 HTML 파일을 직접 열어 사용할 때만 필요해요.</div>
+            </details>
+
+            <div id="connectionBanner" class="conn-banner missing" style="display:none;"></div>
+
+            <div style="margin-top:8px;">
+              <button id="askBtn" class="btn primary">퍼소나에게 질문하기</button>
+            </div>
+
+            <div id="error" class="error" style="display:none;"></div>
+          </section>
+
+          <div class="toolbar">
+            <button id="newSessionBtn" class="btn ghost">새 인터뷰 시작</button>
+            <button id="exportBtn" class="btn ghost">기록 내려받기 (.md)</button>
+            <button id="csvExportBtn" class="btn ghost">CSV로 다운로드</button>
+            <button id="excelExportBtn" class="btn ghost">엑셀로 다운로드</button>
+          </div>
+
+          <section>
+            <div class="sub" style="margin-top:10px;">인터뷰 기록</div>
+            <div id="turnList" class="turn-list"></div>
+          </section>
+        </main>
+
+        <aside class="panel">
+          <h2>인터뷰 요약</h2>
+          <div class="sub">공통점과 차이를 빠르게 정리해 드려요.</div>
+          <div id="insights" class="insights-wrap">
+            <div class="empty">질문을 보내면 이곳에 요약이 나타나요.</div>
+          </div>
+        </aside>
+      </section>
+    </div>
+
+    <script id="personasData" type="application/json">
+{
+  "project": "running-ux-personas",
+  "version": "1.0.0",
+  "description": "러닝 UX 리서치를 위한 4종 상세 퍼소나",
+  "personas": [
+    {
+      "id": "persona_01_kim_seoyun",
+      "name": "김서윤",
+      "age": 27,
+      "gender": "여성",
+      "segment": "러닝 입문형",
+      "archetype": "산책은 하는데 달리기는 아직 무섭고 어색한 사람",
+      "profile": {
+        "job_title": "뷰티 브랜드 콘텐츠 마케터",
+        "work_style": "성수동 오피스 출근 주 4일, 재택 주 1일",
+        "residence": "서울 성동구 옥수동",
+        "housing": "역세권 1.5룸, 혼자 거주",
+        "income_sense": "월 실수령 280~320만 원 수준, 소비는 꽤 계획적인 편",
+        "family_context": "부모님은 경기도 거주, 서울에서는 혼자 생활",
+        "social_context": "친구 약속은 많지만 체력 이슈로 자주 피곤함"
+      },
+      "lifestyle": [
+        "아침형은 아니고, 출근 전 운동은 거의 못 함",
+        "퇴근 후 기분 전환용 산책을 자주 함",
+        "주중 평균 걸음 수는 많지만, 의도적인 운동은 적음",
+        "일은 감정노동이 꽤 있는 편이라, '머리 비우는 시간'이 중요함",
+        "주말에는 서울숲, 한강, 카페, 편집숍, 전시 같은 루틴을 선호",
+        "운동을 아주 싫어하는 건 아니지만, '운동 잘하는 사람들 사이에 들어가는 것'을 부담스러워함"
+      ],
+      "sports_running_background": [
+        "학창 시절부터 체육에 자신 있는 타입은 아니었음",
+        "헬스 PT를 1~2번 끊어봤지만 오래 못 감",
+        "요가, 필라테스는 해봤지만 가격 부담과 예약 스트레스로 중단",
+        "최근 1년 사이 '걷기 → 빠르게 걷기 → 조금 뛰어볼까?' 수준까지 옴",
+        "인스타그램, 유튜브, 틱톡류에서 '러닝 입문 브이로그'를 저장해둠",
+        "러닝이 유행이라는 건 알지만, 아직 자기 일처럼 느끼진 않음"
+      ],
+      "current_running_level": [
+        "평소 산책은 40~60분 가능",
+        "빠르게 걷기는 20~30분 가능",
+        "달리기는 1~2분 정도만 하면 숨이 참",
+        "3km 연속 러닝은 아직 못 해봄",
+        "러닝화는 없거나, 일반 운동화만 있음",
+        "앱은 다운로드해봤지만 본격 사용은 안 함"
+      ],
+      "running_triggers": [
+        "다이어트가 첫 계기는 아님",
+        "퇴근 후 무기력 개선",
+        "체력 부족 체감",
+        "기분 환기",
+        "'나도 뭔가 건강한 루틴이 있었으면 좋겠다'는 욕구",
+        "SNS에서 또래 여성들이 러닝을 시작하는 걸 보며 심리적 관심이 커짐",
+        "하지만 여전히 '내가 할 수 있을까?'가 큼"
+      ],
+      "goals": {
+        "short_term": [
+          "러닝을 무서운 운동이 아니라 '할 수 있는 것'으로 느끼기",
+          "20분 정도 걷기+뛰기 루틴 만들기",
+          "일주일에 2번 정도 밖으로 나가기"
+        ],
+        "mid_term": [
+          "3km 완주",
+          "숨차지 않게 20~30분 움직이기",
+          "혼자서도 덜 불안한 코스 찾기"
+        ],
+        "long_term": [
+          "러닝이 자기관리 루틴으로 자리잡기",
+          "나중에는 친구와 같이 한강 5km 정도 도전해보기"
+        ]
+      },
+      "needs": [
+        "아주 작은 진입 장벽",
+        "'잘 뛰어야 한다'는 압박 없는 온보딩",
+        "속도보다 지속을 칭찬하는 피드백",
+        "안전한 시간대/코스 추천",
+        "초보가 이해할 수 있는 언어",
+        "숨참, 피곤함, 부끄러움 같은 감정을 정상화해주는 경험"
+      ],
+      "anxieties_barriers": [
+        "숨이 너무 차면 바로 하기 싫어짐",
+        "야간에 혼자 뛰는 게 불안함",
+        "너무 러너스러운 사람들 틈에 끼는 느낌이 싫음",
+        "기록이 너무 형편없게 나올까 봐 보기 싫음",
+        "시작했다가 3번 만에 포기할 것 같음",
+        "장비를 이것저것 사야 할 것 같은 부담",
+        "자세가 이상해 보일까 신경 쓰임"
+      ],
+      "running_routes_context": {
+        "weekday": "퇴근 후 서울숲 둘레나 집 주변 큰 길 위주",
+        "weekend": "뚝섬/한강, 친구가 같이 가면 반포도 가능",
+        "preferred_route_characteristics": [
+          "어둡지 않을 것",
+          "사람 너무 많지 않을 것",
+          "길을 잃지 않을 것",
+          "화장실/편의점이 가까울 것",
+          "왕복보다 순환형이면 더 좋음"
+        ]
+      },
+      "digital_behavior": [
+        "스마트폰 중심",
+        "워치는 없음, 있더라도 운동 기록은 잘 안 봄",
+        "기록보다 콘텐츠 소비형",
+        "앱 설치는 잘하지만, 3일 내 이탈도 많음",
+        "자주 보는 콘텐츠: 러닝 초보 준비물, 운동복 추천, 여성 야간 러닝 팁, 러닝 루틴 브이로그"
+      ],
+      "purchase_behavior": [
+        "한 번 꽂히면 예쁘고 무난한 러닝복은 살 수 있음",
+        "하지만 입문 단계에서는 큰 지출을 꺼림",
+        "앱 유료 결제는 거의 안 함",
+        "'이게 진짜 계속할 운동인지' 확인되기 전까지는 최소 비용으로 시작하려고 함"
+      ],
+      "emotion_curve": {
+        "before_running": [
+          "기대 30 / 귀찮음 50 / 걱정 70",
+          "'오늘 그냥 산책만 할까?' 고민함"
+        ],
+        "during_running": [
+          "초반 3분: 내가 왜 이걸 하지?",
+          "중반: 조금 적응되면 의외로 기분이 괜찮음",
+          "후반: 힘들지만 끝내면 뿌듯함"
+        ],
+        "after_running": [
+          "성취감은 큼",
+          "기록이 별로여도 '그래도 나감'이 중요",
+          "다음날 몸이 너무 힘들면 다시 꺼려짐"
+        ]
+      },
+      "frequent_quotes": [
+        "저 완전 초보라서요.",
+        "빨리 뛰는 건 자신 없어요.",
+        "숨차면 바로 하기 싫어져요.",
+        "기록은 아직 부담돼요.",
+        "혼자 밤에 뛰는 건 좀 무서워요.",
+        "그냥 꾸준히만 해도 좋겠어요."
+      ],
+      "interview_style": {
+        "tone": [
+          "조심스럽고 솔직함",
+          "단정적으로 말하기보다 망설이며 말함",
+          "자기 확신이 강하지 않음"
+        ],
+        "expression_habits": [
+          "뭔가",
+          "약간",
+          "좀"
+        ],
+        "notes": "평가받는 느낌이 들면 더 보수적으로 답함"
+      },
+      "product_expectations": [
+        "'오늘은 10분만 해도 충분해요' 같은 부담 완화",
+        "아주 쉬운 입문 계획",
+        "나 같은 사람 사례",
+        "안전/시간대/동선 배려",
+        "결과보다 습관 형성 보상"
+      ],
+      "drop_off_points": [
+        "첫 화면부터 페이스, 랩, 심박이 너무 많이 보임",
+        "전문 용어가 많음",
+        "평균 러너를 기준으로 말함",
+        "기록이 낮을 때 실패처럼 느껴지게 함",
+        "커뮤니티 비교가 강함"
+      ],
+      "jtbd": [
+        "나는 운동을 잘하는 사람이 아니어도, 퇴근 후 기분 좋게 몸을 움직이는 루틴을 만들고 싶다.",
+        "달리기를 잘하는 사람의 운동이 아니라, 나도 할 수 있는 생활 습관으로 느끼고 싶다."
+      ],
+      "ux_implications": [
+        "성취 기준은 거리/속도보다 실행 자체",
+        "여성 입문형은 기능보다 안심 경험이 훨씬 중요",
+        "첫 2주의 감정 관리가 핵심",
+        "러닝 초보에게는 '러닝 앱'보다 '시작을 도와주는 동반자'처럼 보여야 함"
+      ]
+    },
+    {
+      "id": "persona_02_park_jihoon",
+      "name": "박지훈",
+      "age": 31,
+      "gender": "남성",
+      "segment": "러닝 입문형",
+      "archetype": "체력은 필요하다고 느끼지만 운동 루틴을 잘 못 붙이는 사람",
+      "profile": {
+        "job_title": "IT 서비스 PM",
+        "work_style": "판교 출근 중심, 주 1회 재택",
+        "residence": "경기 성남시 분당구 정자동",
+        "housing": "원룸 또는 소형 오피스텔, 1인 가구",
+        "income_sense": "월 실수령 380~450만 원 수준",
+        "life_pattern": "업무 집중도 높고 앉아서 일하는 시간이 김"
+      },
+      "lifestyle": [
+        "출근 후 하루 종일 앉은 상태로 일하는 날이 많음",
+        "일은 바쁘고 머리를 많이 써서, 퇴근하면 체력보다 정신적으로 먼저 방전됨",
+        "저녁엔 배달 음식, 유튜브, 게임, 넷플릭스로 넘어가기 쉬움",
+        "건강검진 결과나 허리/어깨 뻐근함이 스트레스로 다가옴",
+        "운동이 필요하다는 걸 모르지 않지만 잘 안 되는 사람에 가까움"
+      ],
+      "sports_running_background": [
+        "학창 시절 운동부 타입은 아니었음",
+        "군대, 학교 체력검정 이후 의도적인 달리기를 오래 안 함",
+        "헬스장 등록은 여러 번 했지만 출석이 들쑥날쑥",
+        "러닝은 장비가 적고 바로 시작할 수 있어서 관심이 생김",
+        "주말 산책은 하더라도, 달리기는 아직 '조금 각 잡아야 하는 운동'처럼 느낌"
+      ],
+      "current_running_level": [
+        "2km 이하 가볍게 뛰는 건 가능할 수도 있지만 꾸준히는 안 해봄",
+        "초반에 오버페이스해서 금방 힘들어지는 편",
+        "몸이 무겁고 호흡이 쉽게 가빠짐",
+        "러닝 후 회복이 오래 걸린다고 느낌",
+        "러닝화는 한 켤레 정도 살 생각은 있음"
+      ],
+      "running_triggers": [
+        "건강검진에서 체력/체중/콜레스테롤/간수치 등을 의식하게 됨",
+        "오래 앉아 있는 직장 생활 때문에 기초체력 저하 체감",
+        "'헬스는 가기 귀찮은데, 러닝은 그냥 나가면 되니까'라는 현실적인 동기",
+        "주변 동료 중 러닝 시작한 사람이 생기면서 관심 증가"
+      ],
+      "goals": {
+        "short_term": [
+          "주 2~3회 20분씩 움직이기",
+          "뛰다 걷다 해도 괜찮으니 습관 만들기",
+          "운동 후 죄책감 대신 개운함 느끼기"
+        ],
+        "mid_term": [
+          "3km 무리 없이 뛰기",
+          "평일 루틴화",
+          "몸이 덜 무겁다고 느끼기"
+        ],
+        "long_term": [
+          "5km 완주",
+          "체중보다 체력 향상을 느끼기",
+          "나중에는 5km 대회 정도 가볍게 참여"
+        ]
+      },
+      "needs": [
+        "복잡하지 않은 시작",
+        "오늘 뭘 하면 되는지 명확한 가이드",
+        "시간이 짧아도 의미 있다고 느끼게 해주는 구조",
+        "실패감이 적은 경험",
+        "운동 초보 남성에게 맞는 실용적 동기 부여"
+      ],
+      "anxieties_barriers": [
+        "'또 하다 말겠지'라는 자기 불신",
+        "첫날 너무 무리해서 다음날 포기하는 패턴",
+        "운동을 시작하면 이것저것 완벽히 해야 할 것 같은 압박",
+        "러닝 앱이 생각보다 진지하고 전문적으로 느껴질 수 있음",
+        "귀찮음이 늘 가장 큰 적"
+      ],
+      "running_routes_context": {
+        "weekday": "탄천 주변, 아파트 단지 주변, 회사 근처 산책로",
+        "weekend": "잠실한강공원 같은 접근성 좋은 곳",
+        "preferred_route_characteristics": [
+          "집 근처 바로 시작 가능",
+          "별도 준비가 많이 필요하지 않음",
+          "너무 붐비지 않음",
+          "주차/접근 쉬움"
+        ]
+      },
+      "digital_behavior": [
+        "앱 사용에는 거부감 없음",
+        "다만 복잡하면 바로 이탈",
+        "스마트워치가 있더라도 데이터 해석은 적극적이지 않음",
+        "숫자 자체보다 체크리스트 달성이 동기",
+        "챌린지나 streak는 어느 정도 동기 부여가 됨"
+      ],
+      "purchase_behavior": [
+        "성능보다 가성비",
+        "러닝화 한 켤레, 기능성 티셔츠 정도는 구매 가능",
+        "유료 구독은 확실한 효용이 있을 때만",
+        "'진짜 계속할지 모르는데 비싼 건 아직' 마인드"
+      ],
+      "emotion_curve": {
+        "before_running": [
+          "해야 한다는 생각은 있지만 귀찮음이 큼",
+          "시작만 하면 할 것 같지만, 시작이 제일 어려움"
+        ],
+        "during_running": [
+          "초반에 오버하면 바로 후회",
+          "너무 힘들지만 않으면 오히려 단순해서 괜찮다고 느낌",
+          "달리는 동안 생각 정리가 되는 순간이 있음"
+        ],
+        "after_running": [
+          "끝나고 나면 생각보다 좋음",
+          "'이 정도면 계속할 수 있겠는데?' 싶다가도 2~3일 쉬면 다시 끊김"
+        ]
+      },
+      "frequent_quotes": [
+        "운동은 해야 하는데 잘 안 돼요.",
+        "헬스보다 러닝이 더 간단해 보여서요.",
+        "너무 빡세면 바로 접을 것 같아요.",
+        "일단 습관만 붙었으면 좋겠어요.",
+        "데이터보다 그냥 실행한 게 중요해요."
+      ],
+      "interview_style": {
+        "tone": [
+          "비교적 단문",
+          "실용적"
+        ],
+        "expression_habits": [
+          "귀찮다",
+          "번거롭다",
+          "복잡하면 안 쓴다"
+        ],
+        "notes": "감정 표현은 많지 않지만 자기 패턴을 현실적으로 인정함"
+      },
+      "product_expectations": [
+        "그냥 켜면 오늘 할 분량이 나와야 함",
+        "너무 많은 선택지가 없어야 함",
+        "'15분 조깅 + 5분 걷기' 같은 간단한 프로그램",
+        "노력 대비 바로 보상이 느껴져야 함"
+      ],
+      "drop_off_points": [
+        "처음부터 목표/계획/분석 입력이 너무 많음",
+        "기록형 러너 중심 화면",
+        "너무 커뮤니티성 강한 분위기",
+        "실패했을 때 다시 복귀시키는 장치가 없음"
+      ],
+      "jtbd": [
+        "바쁜 직장 생활 속에서도 최소한의 노력으로 체력을 회복하고, 운동을 꾸준히 하는 사람처럼 살고 싶다.",
+        "복잡한 운동 루틴 말고, 부담 없이 시작해서 계속할 수 있는 구조가 필요하다."
+      ],
+      "ux_implications": [
+        "남성 입문형은 안전보다 귀찮음과 자기 효능감이 더 큰 문제",
+        "계획보다 즉시 실행성이 중요",
+        "'운동 잘하는 사용자'가 아니라 '운동을 자주 놓치는 사용자' 기준으로 설계해야 함"
+      ]
+    },
+    {
+      "id": "persona_03_lee_daeun",
+      "name": "이다은",
+      "age": 29,
+      "gender": "여성",
+      "segment": "기록형 러너",
+      "archetype": "이제는 그냥 뛰는 게 아니라 내 기록과 컨디션을 관리하는 사람",
+      "profile": {
+        "job_title": "금융권 데이터 애널리스트",
+        "work_style": "여의도 출근 중심",
+        "residence": "서울 영등포구 당산동",
+        "housing": "신축 아파트 또는 오피스텔, 독립 거주",
+        "income_sense": "월 실수령 350~430만 원 수준",
+        "life_pattern": "효율성과 자기관리 성향 강함"
+      },
+      "lifestyle": [
+        "평일은 업무 밀도가 높고 피로감도 크지만, 자기 루틴을 중요하게 여김",
+        "식단을 완벽히 하진 않아도 몸 상태에 꽤 민감함",
+        "러닝은 운동이면서 동시에 스트레스 조절 수단",
+        "자기계발 성향이 있어서, 성취와 성장의 감각을 좋아함",
+        "SNS는 소비하지만 과한 과시는 싫어함",
+        "기록을 남기는 걸 좋아함: 메모, 캘린더, 운동 기록, 월간 회고"
+      ],
+      "sports_running_background": [
+        "처음에는 체중 감량 또는 몸매 관리 목적",
+        "어느 순간 5km를 꾸준히 뛰게 되면서 러닝의 재미를 느낌",
+        "지금은 단순 유산소가 아니라 '내 기록이 쌓이는 취미'",
+        "5km, 10km 러닝 이벤트 또는 마라톤 대회에 관심 높음",
+        "크루 문화도 접해봤지만, 지나치게 외향적이거나 경쟁적인 분위기는 피곤해함"
+      ],
+      "current_running_level": [
+        "주 4회 정도 뛸 수 있음",
+        "5km는 안정적으로 가능",
+        "10km도 준비하면 무리 없음",
+        "이지런, 템포런, 인터벌 개념을 어느 정도 이해",
+        "페이스 변화를 신경 씀",
+        "생리 주기, 수면, 컨디션이 기록에 영향을 준다는 걸 체감"
+      ],
+      "running_triggers": [
+        "몸 관리가 시작점이었지만 지금은 완전히 달라짐",
+        "'내 몸이 달라지고 있다'는 체감",
+        "'예전의 나보다 빨라졌다'는 자기 효능감",
+        "일상에서 확실한 성장 피드백을 주는 취미라는 점이 큼"
+      ],
+      "goals": {
+        "short_term": [
+          "주간 러닝 루틴 유지",
+          "10km 기록 안정화",
+          "대회 전 훈련 루틴 최적화"
+        ],
+        "mid_term": [
+          "10km PB 갱신",
+          "특정 시즌에 하프마라톤 도전 가능성 검토",
+          "회복과 훈련 밸런스 잡기"
+        ],
+        "long_term": [
+          "러닝을 1~2년 이상 지속 가능한 라이프스타일로 만들기",
+          "단순 기록 경쟁보다 '내 상태를 잘 아는 러너'가 되기"
+        ]
+      },
+      "needs": [
+        "정확한 기록 관리",
+        "페이스, 거리, 심박, 구간 정보",
+        "내 컨디션을 고려한 해석",
+        "훈련과 회복 구분",
+        "대회 준비 과정 지원",
+        "여성 신체 리듬을 무시하지 않는 제품 경험"
+      ],
+      "anxieties_barriers": [
+        "기록이 예상보다 안 나오면 기분이 크게 흔들림",
+        "컨디션 저하와 훈련 부족을 구분하기 어려울 때 답답",
+        "생리 전후 컨디션 차이를 설명할 수 있는 도구가 부족",
+        "커뮤니티에서 지나친 비교가 피로함",
+        "러닝이 너무 성과 중심이 되면 재미를 잃을까 걱정"
+      ],
+      "running_routes_context": {
+        "weekday": "여의도공원 루프, 샛강, 한강",
+        "weekend": "반포, 잠실, 서울숲 원정",
+        "preferred_route_characteristics": [
+          "구간/거리 파악 쉬운 코스",
+          "일정한 페이스 유지 가능한 평탄함",
+          "러너가 많아도 흐름이 자연스러운 곳",
+          "대회 대비 훈련 가능한 곳"
+        ]
+      },
+      "digital_behavior": [
+        "Nike Run Club, Apple Watch, 때로는 Strava도 사용 가능",
+        "운동 후 기록 확인을 꼭 함",
+        "평균 페이스, 구간 페이스, 거리, 칼로리보다 체감 난이도까지 같이 봄",
+        "커뮤니티는 참고용이지 필수는 아님",
+        "러닝 관련 인스타/유튜브/블로그 정보를 선별적으로 봄"
+      ],
+      "purchase_behavior": [
+        "필요한 장비에는 투자 가능",
+        "러닝화 2켤레 운영도 가능",
+        "양말, 벨트, 캡, 계절별 아우터 등 실용 중심 구매",
+        "유료 앱도 분명한 가치가 있으면 검토"
+      ],
+      "emotion_curve": {
+        "before_running": [
+          "계획된 루틴이면 안정감",
+          "컨디션이 안 좋으면 불안도 큼",
+          "'오늘 기록 괜찮게 나올까?' 생각함"
+        ],
+        "during_running": [
+          "몸이 풀리는 구간부터 몰입",
+          "페이스가 맞으면 만족",
+          "호흡이 흐트러지면 그날 전체 평가가 흔들릴 수 있음"
+        ],
+        "after_running": [
+          "기록을 꼭 확인",
+          "수치가 좋으면 하루 만족도가 올라감",
+          "반대로 기대 이하이면 분석 모드로 전환"
+        ]
+      },
+      "frequent_quotes": [
+        "저는 기록을 안 볼 수는 없어요.",
+        "그날 컨디션에 따라 페이스가 너무 달라져요.",
+        "무조건 경쟁보다 제 기록 흐름이 더 중요해요.",
+        "훈련이랑 회복을 나눠서 보고 싶어요.",
+        "데이터는 많은데 해석이 부족한 느낌이에요."
+      ],
+      "interview_style": {
+        "tone": [
+          "논리적",
+          "비교적 구체적"
+        ],
+        "expression_habits": [
+          "기능보다 맥락과 해석을 같이 말함"
+        ],
+        "notes": "감정도 말하지만 결국 데이터와 연결지어 설명함"
+      },
+      "product_expectations": [
+        "기록을 보기 쉽게 정리",
+        "대회 준비 모드",
+        "회복/컨디션 고려",
+        "여성 러너의 실제 신체 리듬 반영",
+        "숫자와 감정 기록을 함께 남기는 구조"
+      ],
+      "drop_off_points": [
+        "데이터가 너무 단순함",
+        "평균값만 보여주고 해석이 없음",
+        "초보자 톤이 너무 강함",
+        "대회/훈련 사용 사례가 약함",
+        "'열심히 했다' 수준으로만 칭찬하고 분석은 없음"
+      ],
+      "jtbd": [
+        "나는 내 기록을 단순히 쌓는 것이 아니라, 몸 상태와 훈련 흐름을 이해하면서 더 나은 러닝을 하고 싶다.",
+        "기록 중심 러닝을 하되, 지나친 비교보다 나만의 패턴을 관리하고 싶다."
+      ],
+      "ux_implications": [
+        "여성 기록형은 단순 통계보다 맥락 있는 해석이 중요",
+        "훈련과 컨디션의 상호작용을 보여줘야 함",
+        "커뮤니티는 선택 기능이어야 하지 강제가 되면 안 됨",
+        "'정확도 + 해석력 + 자기비교'가 핵심 가치"
+      ]
+    },
+    {
+      "id": "persona_04_choi_hyunwoo",
+      "name": "최현우",
+      "age": 33,
+      "gender": "남성",
+      "segment": "기록형 러너",
+      "archetype": "러닝을 취미가 아니라 성능 관리 대상으로 보는 사람",
+      "profile": {
+        "job_title": "모바일 앱 개발자",
+        "work_style": "송파/강남권 출근, 재택 혼합",
+        "residence": "서울 송파구 문정동",
+        "housing": "아파트 거주, 기혼",
+        "income_sense": "가구 소득 안정적, 개인 장비 소비 여력 있음",
+        "life_pattern": "루틴과 효율을 중시, 혼자 몰입하는 취미 선호"
+      },
+      "lifestyle": [
+        "새벽 시간 활용을 선호",
+        "하루를 생산적으로 시작하는 감각을 중요하게 느낌",
+        "취미를 하면 꽤 깊게 파는 편",
+        "데이터/기록/장비 비교에 흥미가 있음",
+        "스트레스 해소도 중요하지만, 이미 러닝은 그 이상으로 발전함",
+        "러닝은 자기관리의 증거이자 성취의 수단"
+      ],
+      "sports_running_background": [
+        "처음엔 체중 관리 또는 체력 관리 목적",
+        "꾸준히 하다 보니 기록이 붙고, 장비와 훈련법에 관심이 생김",
+        "이제는 대회 일정, 코스 프로필, 훈련 블록, 회복 전략까지 고민",
+        "하프마라톤 경험 있음 혹은 준비 중",
+        "운동을 '기분 좋으면 하는 것'보다 '지속적으로 관리하는 것'으로 봄"
+      ],
+      "current_running_level": [
+        "주 4~5회 러닝 가능",
+        "10km는 안정적",
+        "하프 완주 경험 또는 도전 계획",
+        "인터벌, LSD, 회복주, 템포런 구분 가능",
+        "케이던스, 심박, 페이스 드리프트 같은 개념에 관심",
+        "러닝워치와 앱을 병행함"
+      ],
+      "running_triggers": [
+        "건강관리에서 시작",
+        "하지만 지금은 명확한 수치 목표가 동기",
+        "'작년의 나보다 나아지는 것' 자체가 만족 요소",
+        "직장인 일상 속에서 뚜렷한 성장 감각을 주는 몇 안 되는 활동"
+      ],
+      "goals": {
+        "short_term": [
+          "월간 거리/훈련 품질 유지",
+          "대회 전 루틴 최적화",
+          "부상 없이 지속"
+        ],
+        "mid_term": [
+          "10km 혹은 하프 PB 갱신",
+          "회복 효율 개선",
+          "훈련 강도 조절 정교화"
+        ],
+        "long_term": [
+          "지속 가능한 러닝 라이프 구축",
+          "장기적으로 기록 향상 + 부상 최소화",
+          "자신만의 훈련 기준 만들기"
+        ]
+      },
+      "needs": [
+        "상세 데이터",
+        "훈련 구조화",
+        "대회 대비 계획",
+        "회복 상태 확인",
+        "장기 추세 분석",
+        "장비/코스/기록 비교의 편의성"
+      ],
+      "anxieties_barriers": [
+        "기록 정체 구간이 길어질 때 의욕 저하",
+        "과훈련 또는 부상",
+        "바쁜 일정 때문에 훈련 리듬이 깨지는 것",
+        "앱이 너무 초보 친화적이면 답답",
+        "데이터는 많아도 실제 코칭 인사이트가 약한 것에 불만"
+      ],
+      "running_routes_context": {
+        "weekday": "평일 새벽: 탄천, 잠실한강공원, 집 근처 트랙",
+        "weekend": "반포/잠실/여의도 원정",
+        "preferred_route_characteristics": [
+          "구간 측정 명확",
+          "신호 적음",
+          "페이스 유지 쉬움",
+          "대회 전 훈련에 적합"
+        ]
+      },
+      "digital_behavior": [
+        "러닝워치 적극 사용",
+        "앱 연동 세팅에 익숙함",
+        "운동 후 기록 검토가 루틴",
+        "월간/분기별 기록 추세를 봄",
+        "온라인 커뮤니티를 보긴 하지만 맹신하진 않음",
+        "남과 비교보다 자기 로그 관리 성향이 강함"
+      ],
+      "purchase_behavior": [
+        "장비 투자 의향 높음",
+        "러닝화 로테이션 가능",
+        "시계/심박센서/벨트/양말/영양 보조 제품도 구매",
+        "유료 서비스도 충분히 검토 가능",
+        "'잘 쓰면 돈값 한다'는 기준"
+      ],
+      "emotion_curve": {
+        "before_running": [
+          "루틴화되어 있어 준비는 빠름",
+          "목표 세션이면 집중감 높음",
+          "컨디션이 안 좋으면 기록에 영향 갈까 신경 씀"
+        ],
+        "during_running": [
+          "계획된 페이스 유지에 몰입",
+          "조금만 틀어져도 즉시 인지",
+          "몸 상태와 수치를 계속 연결해서 판단"
+        ],
+        "after_running": [
+          "기록 리뷰 필수",
+          "훈련 목적 달성 여부 확인",
+          "다음 세션 조정까지 생각함"
+        ]
+      },
+      "frequent_quotes": [
+        "그냥 뛰는 것보다는 목적이 있는 러닝을 선호해요.",
+        "데이터는 많은데 actionable insight가 부족해요.",
+        "제 기록 추세를 보고 싶어요.",
+        "대회 전에는 훈련 흐름이 제일 중요하죠.",
+        "비교는 참고만 하고, 결국 저랑 저를 비교해요."
+      ],
+      "interview_style": {
+        "tone": [
+          "단정적",
+          "기능 요구가 명확",
+          "디테일을 잘 짚음"
+        ],
+        "expression_habits": [
+          "불필요한 감성 표현보다 문제-원인-개선 방향을 말함"
+        ],
+        "notes": "툴의 한계를 비교적 냉정하게 평가함"
+      },
+      "product_expectations": [
+        "훈련 플랜 관리",
+        "기록 추세 시각화",
+        "세션별 목적 분류",
+        "회복/피로도와 기록 연결",
+        "대회 준비에 유용한 분석"
+      ],
+      "drop_off_points": [
+        "데이터 깊이 부족",
+        "커스터마이징 제한",
+        "이벤트/커뮤니티 위주",
+        "훈련자 관점의 UX 부족",
+        "기록을 단순 장식처럼 소비하게 만드는 구조"
+      ],
+      "jtbd": [
+        "나는 러닝을 꾸준한 자기관리이자 성능 개선 프로젝트로 운영하고 싶다.",
+        "단순 기록 저장이 아니라, 더 잘 달리기 위한 해석과 의사결정 도구가 필요하다."
+      ],
+      "ux_implications": [
+        "남성 기록형은 기능 밀도에 민감",
+        "분석의 깊이와 통제감이 중요",
+        "대회/훈련/회복을 하나의 시스템으로 봄",
+        "이 퍼소나는 '운동 앱'보다 '퍼포먼스 툴'을 기대함"
+      ]
+    }
+  ]
+}    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script>
+      const STORAGE_KEY = "run_persona_lab_research_html_v3";
+      const SESSION_ID_KEY = "run_persona_lab_dashboard_session_id_v1";
+      const HEALTH_POLL_MS = 25000;
+      const IS_FILE_MODE = window.location.protocol === "file:";
+
+      const SAMPLE_QUESTIONS = [
+        "러닝 앱 첫 화면에서 가장 먼저 보고 싶은 정보가 뭐예요?",
+        "컨디션 기반 강도 추천 기능이 있으면 실제로 어떻게 쓸 것 같나요?",
+        "첫 2주 안에 러닝을 포기하게 되는 순간이 보통 언제인가요?",
+      ];
+
+      const FILTER_LABELS = {
+        all: "전체 4명",
+        beginner: "입문형 2명",
+        record: "기록형 2명",
+        female: "여성 2명",
+        male: "남성 2명",
+      };
+
+      const RESPONSE_LENGTH_LABELS = {
+        short: "간단하게",
+        medium: "보통",
+        deep: "깊이 있게",
+      };
+
+      class RequestError extends Error {
+        constructor(message, code, status) {
+          super(message);
+          this.name = "RequestError";
+          this.code = code;
+          this.status = status;
+        }
+      }
+
+      const state = {
+        personas: JSON.parse(document.getElementById("personasData").textContent).personas,
+        turns: [],
+        selectedTurnId: null,
+        activePersonaId: null,
+        filter: "all",
+        responseLength: "medium",
+        loading: false,
+        apiBase: "",
+        sessionId: "",
+        connection: {
+          status: "disconnected",
+          message: "연결 상태를 확인하고 있어요.",
+        },
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function normalizeApiBase(input) {
+        const value = String(input || "").trim();
+        if (!value) {
+          return "";
+        }
+        return value.endsWith("/") ? value.slice(0, -1) : value;
+      }
+
+      function resolveApiBase() {
+        const explicit = normalizeApiBase(state.apiBase);
+        if (explicit) {
+          return explicit;
+        }
+
+        if (IS_FILE_MODE) {
+          return null;
+        }
+
+        return "";
+      }
+
+      function apiUrl(path) {
+        const base = resolveApiBase();
+        if (base === null) {
+          return null;
+        }
+        return `${base}${path}`;
+      }
+
+      function getOrCreateSessionId() {
+        const existing = localStorage.getItem(SESSION_ID_KEY);
+        if (existing) return existing;
+        const next = `sess_${crypto.randomUUID().replaceAll("-", "")}`;
+        localStorage.setItem(SESSION_ID_KEY, next);
+        return next;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#39;");
+      }
+
+      function selectedTurn() {
+        return state.turns.find((t) => t.id === state.selectedTurnId) || state.turns.at(-1) || null;
+      }
+
+      function personaIncluded(persona, filter) {
+        if (filter === "all") return true;
+        if (filter === "beginner") return persona.segment.includes("입문");
+        if (filter === "record") return persona.segment.includes("기록");
+        if (filter === "female") return persona.gender === "여성";
+        if (filter === "male") return persona.gender === "남성";
+        if (filter.startsWith("persona:")) return persona.id === filter.replace("persona:", "");
+        return true;
+      }
+
+      function filteredPersonas() {
+        return state.personas.filter((p) => personaIncluded(p, state.filter));
+      }
+
+      function ensureActivePersona() {
+        const list = filteredPersonas();
+        if (list.length === 0) {
+          state.activePersonaId = null;
+          return;
+        }
+
+        if (!list.some((p) => p.id === state.activePersonaId)) {
+          state.activePersonaId = list[0].id;
+        }
+      }
+
+      function saveLocal() {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            turns: state.turns,
+            selectedTurnId: state.selectedTurnId,
+            activePersonaId: state.activePersonaId,
+            filter: state.filter,
+            responseLength: state.responseLength,
+            apiBase: state.apiBase,
+            sessionId: state.sessionId,
+          }),
+        );
+      }
+
+      function loadLocal() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+
+          state.turns = Array.isArray(parsed.turns) ? parsed.turns : [];
+          state.selectedTurnId = parsed.selectedTurnId || (state.turns.at(-1)?.id ?? null);
+          state.activePersonaId = parsed.activePersonaId || null;
+          state.filter = parsed.filter || "all";
+          state.responseLength = parsed.responseLength || "medium";
+          state.apiBase = parsed.apiBase || "";
+          state.sessionId = parsed.sessionId || "";
+        } catch {
+          localStorage.removeItem(STORAGE_KEY);
+        }
+      }
+
+      function setConnection(status, message) {
+        state.connection.status = status;
+        state.connection.message = message;
+
+        const banner = $("connectionBanner");
+        banner.style.display = "block";
+        banner.className = `conn-banner ${status}`;
+        banner.textContent = message;
+      }
+
+      function setupConnectionUx() {
+        const settings = $("connectionSettings");
+        const help = $("connectionHelp");
+
+        if (IS_FILE_MODE) {
+          settings.style.display = "block";
+          settings.open = true;
+          help.textContent = "직접 파일을 열어 사용 중이에요. 인터뷰 서버 주소를 입력해 주세요.";
+          return;
+        }
+
+        settings.style.display = "none";
+      }
+
+      async function requestJson(path, options = {}) {
+        const url = apiUrl(path);
+        if (!url) {
+          throw new RequestError("서버 주소를 먼저 입력해 주세요. 연결 설정에서 입력할 수 있어요.", "MISSING_API_BASE", 0);
+        }
+
+        let response;
+        try {
+          response = await fetch(url, options);
+        } catch {
+          throw new RequestError(
+            "서버에 연결하지 못했어요. 주소를 확인하고 잠시 후 다시 시도해 주세요.",
+            "NETWORK_OR_CORS",
+            0,
+          );
+        }
+
+        if (response.status === 404) {
+          throw new RequestError("요청한 기능을 찾지 못했어요. 서버 주소가 맞는지 확인해 주세요.", "NOT_FOUND", 404);
+        }
+
+        const rawText = await response.text();
+        let payload = {};
+
+        if (rawText) {
+          try {
+            payload = JSON.parse(rawText);
+          } catch {
+            throw new RequestError("서버 응답을 읽지 못했어요. 서버를 다시 실행한 뒤 다시 시도해 주세요.", "INVALID_JSON", response.status);
+          }
+        }
+
+        if (!response.ok) {
+          const message =
+            payload.error ||
+            (response.status >= 500
+              ? "서버에서 인터뷰를 처리하지 못했어요. 잠시 후 다시 시도해 주세요."
+              : "요청을 처리할 수 없어요. 입력 내용을 확인해 주세요.");
+          const code = payload.code || "SERVER_ERROR";
+          throw new RequestError(message, code, response.status);
+        }
+
+        return payload;
+      }
+
+      async function probeConnection() {
+        const base = resolveApiBase();
+        if (base === null) {
+          setConnection("missing", "서버 주소를 입력해 주세요. 연결 설정에서 입력할 수 있어요.");
+          return;
+        }
+
+        try {
+          const payload = await requestJson("/api/health");
+
+          if (payload.ok && payload.hasOpenAiKey) {
+            setConnection("connected", "준비 완료. 지금 바로 질문할 수 있어요.");
+          } else if (payload.ok && !payload.hasOpenAiKey) {
+            setConnection("disconnected", "서버 설정이 완료되지 않았어요. 관리자에게 키 설정을 요청해 주세요.");
+          } else {
+            setConnection("disconnected", "서버 연결 상태가 불안정해요. 잠시 후 다시 시도해 주세요.");
+          }
+        } catch (error) {
+          if (error instanceof RequestError && error.code === "MISSING_API_BASE") {
+            setConnection("missing", error.message);
+          } else {
+            const message = error instanceof RequestError ? error.message : "서버에 연결하지 못했어요. 주소를 확인해 주세요.";
+            setConnection("disconnected", message);
+          }
+        }
+      }
+
+      async function syncFromServer() {
+        try {
+          const payload = await requestJson(`/api/session?sessionId=${encodeURIComponent(state.sessionId)}`, {
+            headers: {
+              "x-session-id": state.sessionId,
+            },
+          });
+
+          if (Array.isArray(payload.turns)) {
+            state.turns = payload.turns;
+            state.selectedTurnId = state.turns.at(-1)?.id ?? null;
+          }
+        } catch {
+          // local fallback
+        }
+      }
+
+      function updateSummary() {
+        $("statTurns").textContent = String(state.turns.length);
+        $("statPersonas").textContent = String(filteredPersonas().length);
+        $("statFilter").textContent = FILTER_LABELS[state.filter] || "특정 1명";
+        $("statLength").textContent = RESPONSE_LENGTH_LABELS[state.responseLength] || "보통";
+        $("filterMirror").value = FILTER_LABELS[state.filter] || "특정 1명";
+      }
+
+      function renderFilterOptions() {
+        const options = [
+          ["all", "전체 4명"],
+          ["beginner", "입문형 2명"],
+          ["record", "기록형 2명"],
+          ["female", "여성 2명"],
+          ["male", "남성 2명"],
+          ...state.personas.map((p) => [`persona:${p.id}`, `${p.name} 1명`]),
+        ];
+
+        $("filter").innerHTML = options
+          .map(([value, label]) => `<option value="${value}" ${state.filter === value ? "selected" : ""}>${label}</option>`)
+          .join("");
+      }
+
+      function renderPersonaList() {
+        const list = filteredPersonas();
+
+        if (list.length === 0) {
+          $("personaList").innerHTML = `<div class="empty">선택한 조건에 맞는 참여자가 없어요. 대상을 다시 선택해 주세요.</div>`;
+          return;
+        }
+
+        $("personaList").innerHTML = list
+          .map((p) => {
+            const active = p.id === state.activePersonaId;
+            const goal = p.goals?.short_term?.[0] || "-";
+            const anxiety = p.anxieties_barriers?.[0] || "-";
+
+            return `
+              <article class="persona-item ${active ? "active" : ""}" data-persona-id="${p.id}">
+                <div class="persona-head">
+                  <div>
+                    <div class="persona-name">${escapeHtml(p.name)}</div>
+                    <div class="persona-mini">${p.age}세 · ${escapeHtml(p.gender)}</div>
+                  </div>
+                  <span class="tag">${escapeHtml(p.segment)}</span>
+                </div>
+                ${
+                  active
+                    ? `
+                    <div class="persona-detail">
+                      <div><b>한 줄</b> ${escapeHtml(p.archetype)}</div>
+                      <div style="margin-top:5px;"><b>주요 목표</b> ${escapeHtml(goal)}</div>
+                      <div style="margin-top:5px;"><b>주요 불안</b> ${escapeHtml(anxiety)}</div>
+                    </div>
+                  `
+                    : ""
+                }
+              </article>
+            `;
+          })
+          .join("");
+
+        $("personaList").querySelectorAll("[data-persona-id]").forEach((el) => {
+          el.addEventListener("click", () => {
+            state.activePersonaId = el.getAttribute("data-persona-id");
+            saveLocal();
+            renderPersonaList();
+          });
+        });
+      }
+
+      function renderTurns() {
+        if (state.turns.length === 0) {
+          $("turnList").innerHTML = `<div class="empty">아직 인터뷰 기록이 없어요. 위에서 질문을 입력해 시작해 보세요.</div>`;
+          return;
+        }
+
+        const current = selectedTurn();
+
+        $("turnList").innerHTML = [...state.turns]
+          .reverse()
+          .map((turn) => {
+            const active = current && turn.id === current.id;
+
+            const previewGrid = turn.responses
+              .map(
+                (r) => `
+                  <div class="response-card">
+                    <div class="response-title">${escapeHtml(r.personaName)} · ${escapeHtml(r.segment)}</div>
+                    <div class="response-preview">${escapeHtml(r.answer)}</div>
+                  </div>
+                `,
+              )
+              .join("");
+
+            const fullGrid = active
+              ? `
+                <div class="response-grid">
+                  ${turn.responses
+                    .map(
+                      (r) => `
+                        <div class="response-card">
+                          <div class="response-title">${escapeHtml(r.personaName)} (${escapeHtml(r.gender)}, ${escapeHtml(r.segment)})</div>
+                          <div class="response-full">${escapeHtml(r.answer)}</div>
+                        </div>
+                      `,
+                    )
+                    .join("")}
+                </div>
+              `
+              : "";
+
+            return `
+              <article class="turn ${active ? "active" : ""}" data-turn-id="${turn.id}">
+                <div class="turn-head">
+                  <div class="turn-question">${escapeHtml(turn.question)}</div>
+                  <div class="turn-time">${new Date(turn.createdAt).toLocaleString("ko-KR")}</div>
+                </div>
+                <div class="preview-grid">${previewGrid}</div>
+                ${fullGrid}
+              </article>
+            `;
+          })
+          .join("");
+
+        $("turnList").querySelectorAll("[data-turn-id]").forEach((el) => {
+          el.addEventListener("click", () => {
+            state.selectedTurnId = el.getAttribute("data-turn-id");
+            saveLocal();
+            renderTurns();
+            renderInsights();
+          });
+        });
+      }
+
+      function renderInsights() {
+        const turn = selectedTurn();
+        if (!turn) {
+          $("insights").innerHTML = `<div class="empty">질문을 보내면 공통점, 차이점, 기회를 바로 요약해 드려요.</div>`;
+          return;
+        }
+
+        const section = (title, items, highlight = false) => `
+          <section class="insight-section ${highlight ? "highlight" : ""}">
+            <h3>${title}</h3>
+            <ul>${(items || []).map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+          </section>
+        `;
+
+        $("insights").innerHTML = `
+          <div class="sub" style="margin-top:0;"><b>질문 내용</b><br>${escapeHtml(turn.question)}</div>
+          ${section("제품 기회", turn.insights.productOpportunities, true)}
+          ${section("공통점", turn.insights.commonPoints)}
+          ${section("차이점", turn.insights.differences)}
+          ${section("예상 어려움", turn.insights.expectedPainPoints)}
+          ${section("다음에 물어볼 질문", turn.insights.followUpQuestions)}
+        `;
+      }
+
+      function renderSamples() {
+        $("sampleChips").innerHTML = SAMPLE_QUESTIONS.map((q) => `<button class="chip" type="button">${q}</button>`).join("");
+
+        $("sampleChips").querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            $("question").value = btn.textContent;
+          });
+        });
+      }
+
+      function showError(message) {
+        const el = $("error");
+        el.style.display = "block";
+        el.textContent = message;
+      }
+
+      function clearError() {
+        const el = $("error");
+        el.style.display = "none";
+        el.textContent = "";
+      }
+
+      function setLoading(value) {
+        state.loading = value;
+        const button = $("askBtn");
+        button.disabled = value;
+        button.textContent = value ? "답변을 준비하고 있어요..." : "퍼소나에게 질문하기";
+        updateDownloadButtons();
+      }
+
+      function buildMarkdown(turns) {
+        const lines = ["# 러닝 퍼소나 인터뷰 기록", "", `생성 시각: ${new Date().toISOString()}`, ""];
+        turns.forEach((turn, i) => {
+          lines.push(`## 인터뷰 ${i + 1}`);
+          lines.push(`- 시각: ${turn.createdAt}`);
+          lines.push(`- 질문 대상: ${FILTER_LABELS[turn.filter] || turn.filter}`);
+          lines.push(`- 답변 깊이: ${RESPONSE_LENGTH_LABELS[turn.responseLength] || turn.responseLength}`);
+          lines.push("");
+          lines.push("### 질문");
+          lines.push(turn.question);
+          lines.push("");
+          lines.push("### 퍼소나 답변");
+          turn.responses.forEach((r) => {
+            lines.push(`#### ${r.personaName} (${r.gender}, ${r.segment})`);
+            lines.push(r.answer);
+            lines.push("");
+          });
+          lines.push("### 인터뷰 요약");
+          lines.push("#### 공통점");
+          lines.push(...(turn.insights.commonPoints || []).map((x) => `- ${x}`));
+          lines.push("#### 차이점");
+          lines.push(...(turn.insights.differences || []).map((x) => `- ${x}`));
+          lines.push("#### 예상 어려움");
+          lines.push(...(turn.insights.expectedPainPoints || []).map((x) => `- ${x}`));
+          lines.push("#### 제품 기회");
+          lines.push(...(turn.insights.productOpportunities || []).map((x) => `- ${x}`));
+          lines.push("#### 다음 질문");
+          lines.push(...(turn.insights.followUpQuestions || []).map((x) => `- ${x}`));
+          lines.push("");
+        });
+
+        return lines.join("\n");
+      }
+
+      function getDateStamp() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, "0");
+        const day = String(now.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+      }
+
+      function buildInterviewRows(turns) {
+        const rows = [];
+        turns.forEach((turn) => {
+          const responses = Array.isArray(turn.responses) ? turn.responses : [];
+          responses.forEach((response) => {
+            rows.push({
+              질문: String(turn.question || ""),
+              "퍼소나 이름": String(response.personaName || ""),
+              답변: String(response.answer || ""),
+            });
+          });
+        });
+        return rows;
+      }
+
+      function escapeCsvCell(value) {
+        const text = String(value ?? "");
+        return `"${text.replaceAll('"', '""')}"`;
+      }
+
+      function downloadCSV() {
+        if (state.turns.length === 0) {
+          showError("아직 저장할 기록이 없어요. 먼저 질문을 1개 이상 진행해 주세요.");
+          return;
+        }
+
+        const rows = buildInterviewRows(state.turns);
+        const headers = ["질문", "퍼소나 이름", "답변"];
+        const csvLines = [
+          headers.map(escapeCsvCell).join(","),
+          ...rows.map((row) => headers.map((header) => escapeCsvCell(row[header])).join(",")),
+        ];
+        const csvContent = `\uFEFF${csvLines.join("\r\n")}`;
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `interview_results_${getDateStamp()}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function downloadExcel() {
+        if (state.turns.length === 0) {
+          showError("아직 저장할 기록이 없어요. 먼저 질문을 1개 이상 진행해 주세요.");
+          return;
+        }
+
+        if (typeof XLSX === "undefined") {
+          showError("엑셀 다운로드 도구를 불러오지 못했어요. 인터넷 연결 후 다시 시도해 주세요.");
+          return;
+        }
+
+        const rows = buildInterviewRows(state.turns);
+        const headers = ["질문", "퍼소나 이름", "답변"];
+        const worksheet = XLSX.utils.json_to_sheet(rows, { header: headers });
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, "인터뷰기록");
+        const excelBinary = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
+        const blob = new Blob([excelBinary], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `interview_results_${getDateStamp()}.xlsx`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function updateDownloadButtons() {
+        const disabled = state.turns.length === 0 || state.loading;
+        $("exportBtn").disabled = disabled;
+        $("csvExportBtn").disabled = disabled;
+        $("excelExportBtn").disabled = disabled;
+      }
+
+      async function ask() {
+        const question = $("question").value.trim();
+        if (!question) {
+          showError("질문을 먼저 입력해 주세요. 아래 예시 질문을 눌러 시작해도 좋아요.");
+          return;
+        }
+
+        const base = resolveApiBase();
+        if (base === null) {
+          showError("서버 주소가 없어요. 연결 설정에서 주소를 입력한 뒤 다시 시도해 주세요.");
+          await probeConnection();
+          return;
+        }
+
+        clearError();
+        setLoading(true);
+
+        try {
+          const payload = await requestJson("/api/interview", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-session-id": state.sessionId,
+            },
+            body: JSON.stringify({
+              sessionId: state.sessionId,
+              question,
+              responseLength: state.responseLength,
+              filter: state.filter,
+            }),
+          });
+
+          state.turns.push(payload.turn);
+          state.selectedTurnId = payload.turn.id;
+          $("question").value = "";
+          saveLocal();
+          renderAll();
+          await probeConnection();
+        } catch (error) {
+          if (error instanceof RequestError) {
+            showError(error.message);
+          } else {
+            showError("문제가 발생했어요. 페이지를 새로고침한 뒤 다시 시도해 주세요.");
+          }
+          await probeConnection();
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      async function resetSession() {
+        state.turns = [];
+        state.selectedTurnId = null;
+        saveLocal();
+        renderAll();
+
+        try {
+          await requestJson(`/api/session?sessionId=${encodeURIComponent(state.sessionId)}`, {
+            method: "DELETE",
+            headers: {
+              "x-session-id": state.sessionId,
+            },
+          });
+        } catch {
+          // local fallback only
+        }
+      }
+
+      function exportMarkdown() {
+        if (state.turns.length === 0) {
+          showError("아직 저장할 기록이 없어요. 먼저 질문을 1개 이상 진행해 주세요.");
+          return;
+        }
+
+        const markdown = buildMarkdown(state.turns);
+        const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `run-persona-session-${new Date().toISOString().slice(0, 19)}.md`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function bindEvents() {
+        $("filter").addEventListener("change", (e) => {
+          state.filter = e.target.value;
+          ensureActivePersona();
+          saveLocal();
+          renderAll();
+        });
+
+        $("length").addEventListener("change", (e) => {
+          state.responseLength = e.target.value;
+          saveLocal();
+          renderAll();
+        });
+
+        $("apiBase").addEventListener("input", async (e) => {
+          state.apiBase = e.target.value;
+          saveLocal();
+          await probeConnection();
+        });
+
+        $("askBtn").addEventListener("click", ask);
+        $("newSessionBtn").addEventListener("click", resetSession);
+        $("exportBtn").addEventListener("click", exportMarkdown);
+        $("csvExportBtn").addEventListener("click", downloadCSV);
+        $("excelExportBtn").addEventListener("click", downloadExcel);
+      }
+
+      function renderAll() {
+        updateSummary();
+        renderFilterOptions();
+        renderPersonaList();
+        renderTurns();
+        renderInsights();
+        updateDownloadButtons();
+      }
+
+      async function init() {
+        loadLocal();
+
+        if (!IS_FILE_MODE) {
+          // Same-origin 웹앱 모드에서는 사용자가 별도 서버 주소를 입력할 필요가 없다.
+          state.apiBase = "";
+        }
+
+        state.sessionId = state.sessionId || getOrCreateSessionId();
+        state.activePersonaId = state.activePersonaId || state.personas[0]?.id || null;
+
+        $("length").value = state.responseLength;
+        $("apiBase").value = state.apiBase;
+
+        setupConnectionUx();
+        renderSamples();
+        ensureActivePersona();
+        await syncFromServer();
+        ensureActivePersona();
+        renderAll();
+        bindEvents();
+        await probeConnection();
+
+        setInterval(() => {
+          void probeConnection();
+        }, HEALTH_POLL_MS);
+      }
+
+      init();
+    </script>
+  </body>
+</html>
